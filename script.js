@@ -8,7 +8,8 @@
    03. Virar carta (clique, teclado e botão "Virar todas")
    04. Abas do caderno (celular)
    05. Navegação ativa, cabeçalho e ano do rodapé
-   06. Animação de entrada das seções
+   07. Janela "Indicar um cliente"
+   06. Animação de entrada das seções (inclui o convite "Seja nosso próximo cliente")
    ========================================================== */
 
 'use strict';
@@ -20,81 +21,83 @@
    ---------------------------------------------------------- */
 const PROFISSOES = [
   {
-    nome: 'Psicólogo',
-    icone: 'psicologo',
-    dor: 'Faltas e remarcações combinadas por mensagem',
-    solucao: 'Agenda com presença registrada e remarcações',
+    nome: 'Cadastro de Alunos',
+    icone: 'alunos',
+    dor: 'Dados e histórico de aulas espalhados na agenda',
+    solucao: 'Cadastro de alunos com histórico de aulas',
   },
   {
-    nome: 'Professor Autônomo',
-    icone: 'professor',
-    dor: 'Aulas, alunos e pagamentos anotados à mão',
-    solucao: 'Cadastro, agenda e cobranças organizados',
+    nome: 'Agenda de Aulas',
+    icone: 'agenda',
+    dor: 'Horários e remarcações combinados por mensagem',
+    solucao: 'Calendário com remarcação e reposição de aulas',
   },
   {
-    nome: 'Personal Trainer',
-    icone: 'personal',
-    dor: 'Horários de treino espalhados em conversas',
-    solucao: 'Agenda semanal com presença por atendimento',
+    nome: 'Presença e Faltas',
+    icone: 'presenca',
+    dor: 'Faltas e cancelamentos anotados à mão',
+    solucao: 'Status de cada aula: dada, falta ou cancelada',
   },
   {
-    nome: 'Cabeleireiro',
-    icone: 'cabeleireiro',
-    dor: 'Encaixes e cancelamentos de última hora',
-    solucao: 'Agendamentos e remarcações sob controle',
+    nome: 'Cobranças',
+    icone: 'cobranca',
+    dor: 'Pagamentos anotados na agenda, sem saber quem pagou',
+    solucao: 'Cobranças com status e atraso calculado',
   },
   {
-    nome: 'Esteticista',
-    icone: 'esteticista',
-    dor: 'Cobranças e atrasos sem acompanhamento',
-    solucao: 'Cobranças com status e lembretes',
+    nome: 'Painel do Mês',
+    icone: 'painel',
+    dor: 'Sem visão clara do que entrou e do que falta receber',
+    solucao: 'Painel financeiro do mês, na palma da mão',
   },
   {
-    nome: 'Nutricionista',
-    icone: 'nutricionista',
-    dor: 'Retornos e pagamentos controlados no papel',
-    solucao: 'Cadastro de clientes e painel financeiro do mês',
+    nome: 'Divulgação',
+    icone: 'divulgacao',
+    dor: 'Instagram sem estratégia e sem página própria',
+    solucao: 'Página pública com botão de WhatsApp e visitas',
   },
 ];
 
 /* Ícones em linha (stroke), no mesmo traço da identidade visual */
 const ICONES = {
-  psicologo: `
+  alunos: `
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M21 11.4a8.3 8.3 0 0 1-8.4 8.2H4.2l1.6-3.2A8.2 8.2 0 1 1 21 11.4Z"/>
-      <circle cx="12.4" cy="9.9" r="2.1"/>
-      <path d="M8.7 15.5c.6-1.5 2-2.4 3.7-2.4s3.1.9 3.7 2.4"/>
+      <circle cx="9" cy="8" r="3"/>
+      <path d="M3.5 19.5c.4-3.1 2.6-5.1 5.5-5.1s5.1 2 5.5 5.1"/>
+      <circle cx="17" cy="9" r="2.3"/>
+      <path d="M16.2 14.3c2.6 0 4.2 1.7 4.5 4.4"/>
     </svg>`,
 
-  professor: `
+  agenda: `
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M2.5 9.4 12 4.8l9.5 4.6L12 14 2.5 9.4Z"/>
-      <path d="M6 11.5v4.2c0 1.5 2.7 2.7 6 2.7s6-1.2 6-2.7v-4.2"/>
-      <path d="M21.5 9.4v5.2"/>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/>
+      <path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17.2h2"/>
     </svg>`,
 
-  personal: `
+  presenca: `
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M4 9.5v5M7 7v10M17 7v10M20 9.5v5M7 12h10"/>
+      <circle cx="12" cy="12" r="8.5"/>
+      <path d="M8.2 12.4l2.7 2.7 5-5.4"/>
     </svg>`,
 
-  cabeleireiro: `
+  cobranca: `
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <circle cx="6" cy="6" r="2.4"/>
-      <circle cx="6" cy="18" r="2.4"/>
-      <path d="M8.1 7.5 20 18M8.1 16.5 20 6"/>
+      <rect x="2.5" y="6.5" width="19" height="11" rx="2.2"/>
+      <circle cx="12" cy="12" r="2.6"/>
+      <path d="M6 10v.01M18 14v.01"/>
     </svg>`,
 
-  esteticista: `
+  painel: `
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M11.5 3c.8 5.1 3 7.3 8.1 8.1-5.1.8-7.3 3-8.1 8.1-.8-5.1-3-7.3-8.1-8.1 5.1-.8 7.3-3 8.1-8.1Z"/>
-      <path d="M18.8 3.2v3.2M17.2 4.8h3.2"/>
+      <rect x="5" y="12" width="3.2" height="8" rx="1"/>
+      <rect x="10.4" y="8" width="3.2" height="12" rx="1"/>
+      <rect x="15.8" y="4.5" width="3.2" height="15.5" rx="1"/>
     </svg>`,
 
-  nutricionista: `
+  divulgacao: `
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-      <path d="M12 7.2c-1.4-1.7-3.2-2.3-5-1.7-2.2.8-3.5 3.6-2.8 7 .8 3.9 3.3 6.9 5.6 6.9 1 0 1.6-.4 2.2-.4s1.2.4 2.2.4c2.3 0 4.8-3 5.6-6.9.7-3.4-.6-6.2-2.8-7-1.8-.6-3.6 0-5 1.7Z"/>
-      <path d="M12 7.2c0-2 1-3.4 2.8-4.1"/>
+      <path d="M3.5 10.5v3.5h3.5l7 4.2V6.3L7 10.5H3.5Z"/>
+      <path d="M7 14l1 5h2.6M17.4 9.4a3.8 3.8 0 0 1 0 5.2M19.8 7a7.4 7.4 0 0 1 0 10"/>
     </svg>`,
 };
 
@@ -309,7 +312,7 @@ const prefereMenosMovimento = window.matchMedia('(prefers-reduced-motion: reduce
 
 if ('IntersectionObserver' in window && !prefereMenosMovimento) {
   const alvos = document.querySelectorAll(
-    '[data-reveal], .secao-topo, .caderno, .caderno-nota, .faixa-estrela, .faixa-frase, .faixa-assinatura'
+    '[data-reveal], .secao-topo, .caderno, .caderno-nota, .convite, .faixa-estrela, .faixa-frase, .faixa-assinatura'
   );
 
   const observadorEntrada = new IntersectionObserver(
@@ -327,5 +330,345 @@ if ('IntersectionObserver' in window && !prefereMenosMovimento) {
   alvos.forEach((alvo) => {
     alvo.classList.add('revelar');
     observadorEntrada.observe(alvo);
+  });
+}
+
+/* ----------------------------------------------------------
+   07. Janela "Indicar um cliente"
+   O e-mail de destino fica em data-email no <dialog> do index.html.
+   - Com e-mail real: envia sem sair da página (serviço FormSubmit).
+   - Com e-mail provisório ou se o envio falhar: abre o aplicativo
+     de e-mail da pessoa com a mensagem já preenchida.
+   - O campo "Profissão" sugere ocupações da CBO (arquivo ocupacoes.js, do próprio site).
+   ---------------------------------------------------------- */
+const modalIndicar = document.getElementById('modal-indicar');
+const formIndicar = document.getElementById('form-indicar');
+
+if (modalIndicar && formIndicar && typeof modalIndicar.showModal === 'function') {
+  const campoInstagram = document.getElementById('ind-instagram');
+  const campoProfissao = document.getElementById('ind-profissao');
+  const botaoEnviar = document.getElementById('enviar-indicacao');
+  const statusEl = document.getElementById('status-indicacao');
+  let gatilho = null;
+
+  const emailDestino = () => (modalIndicar.dataset.email || '').trim();
+  const emailProvisorio = () => !emailDestino() || emailDestino().includes('seudominio');
+
+  function mostrarStatus(texto, tipo, html) {
+    statusEl.hidden = false;
+    statusEl.dataset.tipo = tipo || 'ok';
+    if (html) statusEl.innerHTML = texto; else statusEl.textContent = texto;
+  }
+
+  function limparErros() {
+    [campoInstagram, campoProfissao].forEach((campo) => {
+      campo.removeAttribute('aria-invalid');
+      document.getElementById('erro-' + campo.name).hidden = true;
+    });
+    statusEl.hidden = true;
+  }
+
+  function abrirModal(origem) {
+    gatilho = origem || null;
+    formIndicar.reset();
+    limparErros();
+    botaoEnviar.disabled = false;
+    document.body.classList.add('modal-aberto');
+    fecharSugestoes();
+    modalIndicar.showModal();
+    if (campoInstagram) campoInstagram.focus();
+    carregarOcupacoes();
+  }
+
+  /* ----------------------------------------------------------
+     Sugestões de profissão
+     - Lista local (as áreas do Compasso) aparece de imediato.
+     - A Classificação Brasileira de Ocupações (CBO, ~2.400 ocupações
+       oficiais) fica no arquivo ocupacoes.js, do próprio site: nada de
+       servidor externo, funciona no GitHub Pages e abrindo o index.html.
+     - O arquivo só é carregado quando a janela é aberta pela primeira vez.
+     ---------------------------------------------------------- */
+  const OCUPACOES_LOCAIS = [
+    'Psicólogo(a)', 'Cabeleireiro(a)', 'Esteticista',
+    'Personal trainer', 'Nutricionista', 'Professor(a) particular',
+  ];
+  const MAX_SUGESTOES = 6;
+
+  const listaSugestoes = document.getElementById('sugestoes-profissao');
+  const semAcento = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const locais = OCUPACOES_LOCAIS.map((nome) => ({ nome, chave: semAcento(nome), local: true }));
+
+  let ocupacoesCBO = [];
+  let cboCarregada = false;
+  let cboCarregando = false;
+  let sugestoesAtuais = [];
+  let indiceSugestao = -1;
+
+  function carregarOcupacoes() {
+    if (!listaSugestoes || cboCarregada || cboCarregando) return;
+    cboCarregando = true;
+
+    const arquivo = document.createElement('script');
+    arquivo.src = 'ocupacoes.js';
+    arquivo.async = true;
+
+    arquivo.onload = () => {
+      ocupacoesCBO = (window.OCUPACOES_CBO || []).map((nome) => ({ nome, chave: semAcento(nome) }));
+      cboCarregada = ocupacoesCBO.length > 0;
+      cboCarregando = false;
+
+      /* Se a pessoa já estiver digitando, atualiza a lista na hora */
+      if (document.activeElement === campoProfissao) atualizarSugestoes();
+    };
+    /* Arquivo ausente: segue só com a lista local; o campo continua livre */
+    arquivo.onerror = () => { cboCarregando = false; arquivo.remove(); };
+
+    document.head.appendChild(arquivo);
+  }
+
+  function buscarSugestoes(consulta) {
+    const q = semAcento(consulta.trim());
+    if (q.length < 2) return locais.map((item) => item.nome);
+
+    const achados = [];
+    const vistos = new Set();
+    [...locais, ...ocupacoesCBO].forEach((item) => {
+      const posicao = item.chave.indexOf(q);
+      if (posicao === -1 || vistos.has(item.chave)) return;
+
+      vistos.add(item.chave);
+      achados.push({
+        nome: item.nome,
+        posicao,
+        tamanho: item.nome.length,
+        local: Boolean(item.local),
+      });
+    });
+
+    /* Áreas do Compasso primeiro; depois quem começa com o texto; depois os nomes mais curtos */
+    achados.sort((a, b) => (Number(b.local) - Number(a.local))
+      || (a.posicao - b.posicao)
+      || (a.tamanho - b.tamanho));
+    return achados.slice(0, MAX_SUGESTOES).map((item) => item.nome);
+  }
+
+  function destacarSugestao(indice) {
+    if (!listaSugestoes) return;
+    const itens = Array.from(listaSugestoes.children);
+    indiceSugestao = indice;
+
+    itens.forEach((item, posicao) => {
+      item.setAttribute('aria-selected', String(posicao === indice));
+      if (posicao === indice) item.scrollIntoView({ block: 'nearest' });
+    });
+
+    if (indice >= 0) campoProfissao.setAttribute('aria-activedescendant', itens[indice].id);
+    else campoProfissao.removeAttribute('aria-activedescendant');
+  }
+
+  function fecharSugestoes() {
+    if (!listaSugestoes || !campoProfissao) return;
+    listaSugestoes.hidden = true;
+    listaSugestoes.textContent = '';
+    sugestoesAtuais = [];
+    indiceSugestao = -1;
+    campoProfissao.setAttribute('aria-expanded', 'false');
+    campoProfissao.removeAttribute('aria-activedescendant');
+  }
+
+  function atualizarSugestoes() {
+    if (!listaSugestoes || !campoProfissao) return;
+    sugestoesAtuais = buscarSugestoes(campoProfissao.value);
+    listaSugestoes.textContent = '';
+
+    if (!sugestoesAtuais.length) {
+      fecharSugestoes();
+      return;
+    }
+
+    sugestoesAtuais.forEach((nome, posicao) => {
+      const item = document.createElement('li');
+      item.id = 'sugestao-' + posicao;
+      item.setAttribute('role', 'option');
+      item.setAttribute('aria-selected', 'false');
+      item.textContent = nome;
+      listaSugestoes.appendChild(item);
+    });
+
+    listaSugestoes.hidden = false;
+    indiceSugestao = -1;
+    campoProfissao.setAttribute('aria-expanded', 'true');
+  }
+
+  function escolherSugestao(nome) {
+    if (!campoProfissao) return;
+    campoProfissao.value = nome;
+    campoProfissao.removeAttribute('aria-invalid');
+    document.getElementById('erro-profissao').hidden = true;
+    fecharSugestoes();
+    campoProfissao.focus();
+  }
+
+  /* As sugestões são um extra: se o HTML não tiver a lista, o botão e o envio continuam funcionando */
+  if (listaSugestoes && campoProfissao) {
+    campoProfissao.addEventListener('focus', () => { carregarOcupacoes(); atualizarSugestoes(); });
+    campoProfissao.addEventListener('input', atualizarSugestoes);
+    campoProfissao.addEventListener('blur', fecharSugestoes);
+
+    /* mousedown (e não click) para o campo não perder o foco antes da escolha */
+    listaSugestoes.addEventListener('mousedown', (evento) => {
+      evento.preventDefault();
+      const item = evento.target.closest('li');
+      if (item) escolherSugestao(item.textContent);
+    });
+
+    campoProfissao.addEventListener('keydown', (evento) => {
+      const aberta = !listaSugestoes.hidden;
+
+      if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp') {
+        if (!aberta) atualizarSugestoes();
+        if (!sugestoesAtuais.length) return;
+
+        evento.preventDefault();
+        const passo = evento.key === 'ArrowDown' ? 1 : -1;
+        destacarSugestao((indiceSugestao + passo + sugestoesAtuais.length) % sugestoesAtuais.length);
+      } else if (evento.key === 'Enter' && aberta && indiceSugestao >= 0) {
+        evento.preventDefault();
+        escolherSugestao(sugestoesAtuais[indiceSugestao]);
+      } else if (evento.key === 'Escape' && aberta) {
+        /* Primeiro Esc fecha só a lista; o segundo fecha a janela */
+        evento.preventDefault();
+        evento.stopPropagation();
+        fecharSugestoes();
+      }
+    });
+
+    modalIndicar.addEventListener('cancel', (evento) => {
+      if (!listaSugestoes.hidden) evento.preventDefault();
+    });
+  }
+
+  /* Abre pelos botões com data-abrir-indicacao */
+  document.querySelectorAll('[data-abrir-indicacao]').forEach((botao) => {
+    botao.addEventListener('click', () => abrirModal(botao));
+  });
+
+  /* Fecha pelos botões, pelo fundo escurecido e pela tecla Esc (nativa) */
+  modalIndicar.querySelectorAll('[data-fechar-indicacao]').forEach((botao) => {
+    botao.addEventListener('click', () => modalIndicar.close());
+  });
+  modalIndicar.addEventListener('click', (evento) => {
+    if (evento.target === modalIndicar) modalIndicar.close();
+  });
+  modalIndicar.addEventListener('close', () => {
+    document.body.classList.remove('modal-aberto');
+    if (gatilho) gatilho.focus();
+  });
+
+  /* Aceita @perfil, perfil ou link do Instagram; devolve só o usuário.
+     O protocolo e o "www." são opcionais: quem cola "instagram.com/nome"
+     também tem o perfil reconhecido (e não "instagram.com" como usuário). */
+  function normalizarInstagram(valor) {
+    const limpo = valor.trim()
+      .replace(/^(?:https?:\/\/)?(?:www\.|m\.)?instagram\.com\/?/i, '')
+      .replace(/^@/, '')
+      .split(/[/?#]/)[0];
+
+    /* Sobrou um endereço do Instagram (sem usuário) ou algo inválido */
+    if (/instagram\.com/i.test(limpo)) return '';
+    return /^[A-Za-z0-9._]{1,30}$/.test(limpo) ? limpo : '';
+  }
+
+  function abrirEmail(dados) {
+    const assunto = 'Indicação de cliente para o Compasso';
+    const corpo = 'Instagram: ' + dados.instagram + '\nProfissão: ' + dados.profissao;
+    window.location.href = 'mailto:' + emailDestino()
+      + '?subject=' + encodeURIComponent(assunto)
+      + '&body=' + encodeURIComponent(corpo);
+  }
+
+  formIndicar.addEventListener('submit', async (evento) => {
+    evento.preventDefault();
+    limparErros();
+
+    /* Robôs preenchem o campo-isca: finge sucesso e não envia nada */
+    if (formIndicar.elements._honey.value) {
+      mostrarStatus('Indicação enviada! Obrigado.', 'ok');
+      return;
+    }
+
+    const usuario = normalizarInstagram(campoInstagram.value);
+    const profissao = campoProfissao.value.trim();
+    let primeiroErro = null;
+
+    if (!usuario) {
+      campoInstagram.setAttribute('aria-invalid', 'true');
+      document.getElementById('erro-instagram').hidden = false;
+      primeiroErro = campoInstagram;
+    }
+    if (!profissao) {
+      campoProfissao.setAttribute('aria-invalid', 'true');
+      document.getElementById('erro-profissao').hidden = false;
+      primeiroErro = primeiroErro || campoProfissao;
+    }
+    if (primeiroErro) {
+      primeiroErro.focus();
+      return;
+    }
+
+    const dados = { instagram: '@' + usuario, profissao };
+
+    /* Sem e-mail real configurado: abre o app de e-mail */
+    if (emailProvisorio()) {
+      mostrarStatus('Abrindo seu aplicativo de e-mail para concluir o envio…', 'ok');
+      abrirEmail(dados);
+      return;
+    }
+
+    botaoEnviar.disabled = true;
+    mostrarStatus('Enviando…', 'ok');
+
+    try {
+      const resposta = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(emailDestino()), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          _subject: 'Indicação de cliente para o Compasso',
+          _template: 'table',
+          _captcha: 'false',
+          Instagram: dados.instagram,
+          'Profissão': dados.profissao,
+        }),
+      });
+      const retorno = await resposta.json().catch(() => ({}));
+      if (!resposta.ok || String(retorno.success) === 'false') throw new Error('falha no envio');
+
+      formIndicar.reset();
+      mostrarStatus('Indicação enviada! Obrigado por ajudar o Compasso a crescer.', 'ok');
+      /* Libera o botão para uma nova indicação sem precisar fechar a janela */
+      botaoEnviar.disabled = false;
+    } catch (erro) {
+      const assunto = encodeURIComponent('Indicação de cliente para o Compasso');
+      const corpo = encodeURIComponent('Instagram: ' + dados.instagram + '\nProfissão: ' + dados.profissao);
+      mostrarStatus(
+        'Não foi possível enviar agora. <a href="mailto:' + emailDestino() + '?subject=' + assunto
+        + '&body=' + corpo + '">Enviar pelo seu e-mail</a>.',
+        'erro',
+        true
+      );
+      botaoEnviar.disabled = false;
+    }
+  });
+}
+
+/* Navegadores antigos sem <dialog>: o botão "Indicar um cliente" abre o e-mail em vez de ficar parado */
+if (modalIndicar && typeof modalIndicar.showModal !== 'function') {
+  document.querySelectorAll('[data-abrir-indicacao]').forEach((botao) => {
+    botao.addEventListener('click', () => {
+      const destino = (modalIndicar.dataset.email || '').trim();
+      const assunto = encodeURIComponent('Indicação de cliente para o Compasso');
+      const corpo = encodeURIComponent('Instagram da pessoa:\nProfissão:');
+      window.location.href = 'mailto:' + destino + '?subject=' + assunto + '&body=' + corpo;
+    });
   });
 }
